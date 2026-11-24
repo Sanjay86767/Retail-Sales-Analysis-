@@ -1,0 +1,97 @@
+-- ====================================================================
+-- Retail Sales & Customer Analytics - Production DAX Measures
+-- Author: Senior Data Analyst
+-- Dataset: online_retail_cleaned.csv & customer_rfm_segments.csv
+-- ====================================================================
+
+-- ====================================================================
+-- 1. CORE EXECUTIVE FINANCIAL MEASURES
+-- ====================================================================
+
+-- Total Revenue (£)
+Total Revenue = 
+SUM(online_retail_cleaned[Revenue])
+
+-- Total Estimated Cost (£)
+Total Cost = 
+SUM(online_retail_cleaned[TotalCost])
+
+-- Total Gross Profit (£)
+Total Profit = 
+[Total Revenue] - [Total Cost]
+
+-- Gross Profit Margin (%)
+Profit Margin % = 
+DIVIDE([Total Profit], [Total Revenue], 0)
+
+-- Total Completed Orders
+Total Orders = 
+DISTINCTCOUNT(online_retail_cleaned[InvoiceNo])
+
+-- Total Active Customers
+Total Customers = 
+DISTINCTCOUNT(online_retail_cleaned[CustomerID])
+
+-- Total Physical Units Sold
+Total Quantity Sold = 
+SUM(online_retail_cleaned[Quantity])
+
+-- Average Order Value (AOV)
+AOV = 
+DIVIDE([Total Revenue], [Total Orders], 0)
+
+-- Average Spend Per Customer
+Revenue Per Customer = 
+DIVIDE([Total Revenue], [Total Customers], 0)
+
+
+-- ====================================================================
+-- 2. TIME INTELLIGENCE & GROWTH MEASURES
+-- (Requires standard Date Calendar Table or InvoiceDate)
+-- ====================================================================
+
+-- Revenue Previous Month (MoM)
+Revenue Prior Month = 
+CALCULATE(
+    [Total Revenue],
+    PREVIOUSMONTH(online_retail_cleaned[InvoiceDate])
+)
+
+-- Month-over-Month (MoM) Growth Rate (%)
+MoM Revenue Growth % = 
+VAR CurrentRev = [Total Revenue]
+VAR PriorRev = [Revenue Prior Month]
+RETURN
+DIVIDE(CurrentRev - PriorRev, PriorRev, 0)
+
+-- Year-to-Date (YTD) Revenue
+YTD Revenue = 
+TOTALYTD([Total Revenue], online_retail_cleaned[InvoiceDate])
+
+
+-- ====================================================================
+-- 3. CUSTOMER RFM & CONCENTRATION MEASURES
+-- (Requires 1-to-Many Relationship on CustomerID)
+-- ====================================================================
+
+-- Revenue from Champions VIP Segment
+Champions Revenue = 
+CALCULATE(
+    [Total Revenue],
+    customer_rfm_segments[Segment] = "Champions"
+)
+
+-- Champions Revenue Share (%)
+% Revenue from Champions = 
+DIVIDE([Champions Revenue], [Total Revenue], 0)
+
+-- Revenue from At-Risk VIPs
+At Risk Revenue = 
+CALCULATE(
+    [Total Revenue],
+    customer_rfm_segments[Segment] = "At-Risk (High Value)"
+)
+
+-- Customer Retention Rate Placeholder
+Average Frequency = 
+AVERAGE(customer_rfm_segments[Frequency])
